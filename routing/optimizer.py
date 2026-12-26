@@ -3,12 +3,15 @@ def plan_fuel_stops(stations, total_miles, max_range=500, mpg=10):
     if not near_start:
         raise ValueError("No fuel station found near the start.")
 
-    # The truck starts empty and fills at the cheapest station near the start
     current = dict(min(near_start, key=lambda s: s["price"]), mile=0.0)
-    ahead = sorted(
-        (s for s in stations if 25 < s["mile"] < total_miles),
-        key=lambda s: (s["mile"], s["price"]),
-    )
+        
+    cheapest = {}
+    for s in stations:
+        if 25 < s["mile"] < total_miles:
+            section = int(s["mile"] // 100)
+            if section not in cheapest or s["price"] < cheapest[section]["price"]:
+                cheapest[section] = s
+    ahead = sorted(cheapest.values(), key=lambda s: s["mile"])
 
     fuel = 0.0  # fuel in the tank, measured in miles
     total_cost = 0.0
